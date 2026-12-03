@@ -14,15 +14,15 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/5GC-DEV/openapi-cdac/v2"
+	"github.com/5GC-DEV/openapi-cdac/v2/models"
+	"github.com/5GC-DEV/openapi-cdac/v2/utils"
+	"github.com/5GC-DEV/util-cdac/httpwrapper"
+	"github.com/5GC-DEV/util-cdac/ueauth"
 	"github.com/bronze1man/radius"
 	ausf_context "github.com/omec-project/ausf/context"
 	"github.com/omec-project/ausf/logger"
 	stats "github.com/omec-project/ausf/metrics"
-	"github.com/omec-project/openapi/v2"
-	"github.com/omec-project/openapi/v2/models"
-	"github.com/omec-project/openapi/v2/utils"
-	"github.com/omec-project/util/httpwrapper"
-	"github.com/omec-project/util/ueauth"
 )
 
 const (

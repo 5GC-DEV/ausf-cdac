@@ -11,8 +11,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/5GC-DEV/openapi-cdac/v2/models"
 	"github.com/omec-project/ausf/logger"
-	"github.com/omec-project/openapi/v2/models"
 )
 
 type AUSFContext struct {

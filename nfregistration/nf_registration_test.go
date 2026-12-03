@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/5GC-DEV/openapi-cdac/v2/models"
 	"github.com/omec-project/ausf/consumer"
-	"github.com/omec-project/openapi/v2/models"
 )
 
 func startRegistrationServiceForTest(t *testing.T, ch <-chan []models.PlmnId) (context.CancelFunc, <-chan struct{}) {

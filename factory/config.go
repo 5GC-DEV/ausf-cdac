@@ -10,7 +10,7 @@
 package factory
 
 import (
-	"github.com/omec-project/util/logger"
+	"github.com/5GC-DEV/util-cdac/logger"
 )
 
 const (

@@ -6,8 +6,8 @@ package consumer
 import (
 	"testing"
 
+	"github.com/5GC-DEV/openapi-cdac/v2/models"
 	ausfctx "github.com/omec-project/ausf/context"
-	"github.com/omec-project/openapi/v2/models"
 )
 
 func TestGetNfProfile_WhenContextIsNil_ThenReturnsError(t *testing.T) {

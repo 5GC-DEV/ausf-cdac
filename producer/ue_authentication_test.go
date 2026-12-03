@@ -9,9 +9,9 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/5GC-DEV/openapi-cdac/v2/models"
 	ausf_context "github.com/omec-project/ausf/context"
 	"github.com/omec-project/ausf/producer"
-	"github.com/omec-project/openapi/v2/models"
 )
 
 func TestGenerateRandomNumber(t *testing.T) {

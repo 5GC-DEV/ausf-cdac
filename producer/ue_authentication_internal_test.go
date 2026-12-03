@@ -9,10 +9,10 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/5GC-DEV/openapi-cdac/v2/Nudm_UEAU"
+	"github.com/5GC-DEV/openapi-cdac/v2/models"
 	ausf_context "github.com/omec-project/ausf/context"
 	"github.com/omec-project/ausf/factory"
-	"github.com/omec-project/openapi/v2/Nudm_UEAU"
-	"github.com/omec-project/openapi/v2/models"
 )
 
 const (

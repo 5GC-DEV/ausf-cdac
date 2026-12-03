@@ -10,11 +10,11 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/5GC-DEV/openapi-cdac/v2"
+	"github.com/5GC-DEV/openapi-cdac/v2/Nnrf_NFManagement"
+	"github.com/5GC-DEV/openapi-cdac/v2/models"
 	ausfContext "github.com/omec-project/ausf/context"
 	"github.com/omec-project/ausf/logger"
-	"github.com/omec-project/openapi/v2"
-	"github.com/omec-project/openapi/v2/Nnrf_NFManagement"
-	"github.com/omec-project/openapi/v2/models"
 )
 
 const errServerNoResponse = "server no response"

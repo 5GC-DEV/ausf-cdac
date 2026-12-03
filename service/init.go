@@ -18,6 +18,11 @@ import (
 	"syscall"
 	"time"
 
+	openapiLogger "github.com/5GC-DEV/openapi-cdac/v2/logger"
+	"github.com/5GC-DEV/openapi-cdac/v2/models"
+	nrfCache "github.com/5GC-DEV/openapi-cdac/v2/nrfcache"
+	"github.com/5GC-DEV/util-cdac/http2_util"
+	utilLogger "github.com/5GC-DEV/util-cdac/logger"
 	"github.com/omec-project/ausf/callback"
 	"github.com/omec-project/ausf/consumer"
 	ausfContext "github.com/omec-project/ausf/context"
@@ -27,11 +32,6 @@ import (
 	"github.com/omec-project/ausf/nfregistration"
 	"github.com/omec-project/ausf/polling"
 	"github.com/omec-project/ausf/ueauthentication"
-	openapiLogger "github.com/omec-project/openapi/v2/logger"
-	"github.com/omec-project/openapi/v2/models"
-	nrfCache "github.com/omec-project/openapi/v2/nrfcache"
-	"github.com/omec-project/util/http2_util"
-	utilLogger "github.com/omec-project/util/logger"
 	"github.com/urfave/cli/v3"
 )
 
