@@ -1,50 +1,31 @@
+// Copyright (C) 2026 Intel Corporation
 // Copyright 2019 free5GC.org
-//
 // SPDX-License-Identifier: Apache-2.0
-//
-
-/*
- * AUSF Configuration Factory
- */
 
 package factory
 
 import (
-	"fmt"
-	"os"
-
 	"github.com/omec-project/ausf/logger"
-	"gopkg.in/yaml.v2"
+	"github.com/omec-project/util/nfconfig"
 )
 
 var AusfConfig Config
 
 // TODO: Support configuration update from REST api
 func InitConfigFactory(f string) error {
-	if content, err := os.ReadFile(f); err != nil {
+	AusfConfig = Config{}
+
+	if err := nfconfig.LoadYAML(f, &AusfConfig); err != nil {
 		return err
-	} else {
-		AusfConfig = Config{}
-
-		if yamlErr := yaml.Unmarshal(content, &AusfConfig); yamlErr != nil {
-			return yamlErr
-		}
-		if AusfConfig.Configuration.WebuiUri == "" {
-			AusfConfig.Configuration.WebuiUri = "webui:9876"
-		}
 	}
-
+	webuiUri, err := nfconfig.ResolveWebuiUri(AusfConfig.Configuration.WebuiUri, logger.CfgLog)
+	if err != nil {
+		return err
+	}
+	AusfConfig.Configuration.WebuiUri = webuiUri
 	return nil
 }
 
 func CheckConfigVersion() error {
-	currentVersion := AusfConfig.GetVersion()
-
-	if currentVersion != AUSF_EXPECTED_CONFIG_VERSION {
-		return fmt.Errorf("config version is [%s], but expected is [%s]",
-			currentVersion, AUSF_EXPECTED_CONFIG_VERSION)
-	}
-	logger.CfgLog.Infof("config version [%s]", currentVersion)
-
-	return nil
+	return nfconfig.CheckVersion(AusfConfig.GetVersion(), AUSF_EXPECTED_CONFIG_VERSION, logger.CfgLog)
 }

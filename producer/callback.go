@@ -15,6 +15,10 @@ import (
 	"github.com/omec-project/ausf/consumer"
 	ausfContext "github.com/omec-project/ausf/context"
 	"github.com/omec-project/ausf/logger"
+	"github.com/omec-project/openapi/v2/models"
+	nrfCache "github.com/omec-project/openapi/v2/nrfcache"
+	"github.com/omec-project/openapi/v2/utils"
+	"github.com/omec-project/util/httpwrapper"
 )
 
 var NRFCacheRemoveNfProfileFromNrfCache = nrfCache.RemoveNfProfileFromNrfCache
@@ -26,32 +30,30 @@ func HandleNfSubscriptionStatusNotify(request *httpwrapper.Request) *httpwrapper
 
 	problemDetails := NfSubscriptionStatusNotifyProcedure(notificationData)
 	if problemDetails != nil {
-		return httpwrapper.NewResponse(int(problemDetails.Status), nil, problemDetails)
-	} else {
-		return httpwrapper.NewResponse(http.StatusNoContent, nil, nil)
+		return httpwrapper.NewResponse(int(problemDetails.GetStatus()), nil, problemDetails)
 	}
+	return httpwrapper.NewResponse(http.StatusNoContent, nil, nil)
 }
 
 func NfSubscriptionStatusNotifyProcedure(notificationData models.NotificationData) *models.ProblemDetails {
 	logger.ProducerLog.Debugf("NfSubscriptionStatusNotify: %+v", notificationData)
 
-	if notificationData.Event == "" || notificationData.NfInstanceUri == "" {
-		problemDetails := &models.ProblemDetails{
-			Status: http.StatusBadRequest,
-			Cause:  "MANDATORY_IE_MISSING", // Defined in TS 29.510 6.1.6.2.17
-			Detail: "Missing IE [Event]/[NfInstanceUri] in NotificationData",
-		}
-		return problemDetails
+	if notificationData.GetEvent() == "" || notificationData.GetNfInstanceUri() == "" {
+		return utils.ProblemDetailsMandatoryIeMissing("Missing IE [Event]/[NfInstanceUri] in NotificationData")
 	}
-	nfInstanceId := notificationData.NfInstanceUri[strings.LastIndex(notificationData.NfInstanceUri, "/")+1:]
+	nfInstanceURI := notificationData.GetNfInstanceUri()
+	nfInstanceId := nfInstanceURI[strings.LastIndex(nfInstanceURI, "/")+1:]
 
-	logger.ProducerLog.Infof("Received Subscription Status Notification from NRF: %v", notificationData.Event)
+	logger.ProducerLog.Infof("Received Subscription Status Notification from NRF: %v", notificationData.GetEvent())
 	// If nrf caching is enabled, go ahead and delete the entry from the cache.
 	// This will force the AUSF to do nf discovery and get the updated nf profile from the NRF.
-	if notificationData.Event == models.NotificationEventType_DEREGISTERED {
+	if notificationData.GetEvent() == models.NOTIFICATIONEVENTTYPE_NF_DEREGISTERED {
 		if ausfContext.GetSelf().EnableNrfCaching {
 			ok := NRFCacheRemoveNfProfileFromNrfCache(nfInstanceId)
 			logger.ProducerLog.Debugf("nfinstance %v deleted from cache: %v", nfInstanceId, ok)
+		}
+		if nfProfile, ok := notificationData.GetNfProfileOk(); ok && nfProfile != nil && nfProfile.GetNfType() == models.NFTYPE_UDM {
+			invalidateUdmCache()
 		}
 		if subscriptionId, ok := ausfContext.GetSelf().NfStatusSubscriptions.Load(nfInstanceId); ok {
 			logger.ConsumerLog.Debugf("SubscriptionId of nfInstance %v is %v", nfInstanceId, subscriptionId.(string))

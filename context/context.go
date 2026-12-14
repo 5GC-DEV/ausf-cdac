@@ -13,6 +13,7 @@ import (
 
 	"github.com/5GC-DEV/openapi-cdac/models"
 	"github.com/omec-project/ausf/logger"
+	"github.com/omec-project/openapi/v2/models"
 )
 
 type AUSFContext struct {
@@ -30,7 +31,7 @@ type AUSFContext struct {
 	UriScheme                models.UriScheme
 	Key                      string
 	PEM                      string
-	NfService                map[models.ServiceName]models.NfService
+	NfService                map[models.ServiceName]models.NFService
 	PlmnList                 []models.PlmnId
 	SBIPort                  int
 	EnableNrfCaching         bool
@@ -59,10 +60,6 @@ type SuciSupiMap struct {
 	Supi       string
 }
 
-const (
-	EAP_AKA_PRIME_TYPENUM = 50
-)
-
 // Attribute Types for EAP-AKA'
 const (
 	AT_RAND_ATTRIBUTE         = 1
@@ -75,10 +72,14 @@ const (
 	AT_KDF_ATTRIBUTE          = 24
 )
 
+// servingNetworkNamePattern is the ServingNetworkName pattern of TS 29.503 (Nudm_UEAU), fully anchored:
+// "5G:mnc<3 digits>.mcc<3 digits>.3gppnetwork.org" with an optional ":<11 hex digits>" NPN suffix, or "5G:NSWO".
+const servingNetworkNamePattern = `^(5G:mnc[0-9]{3}[.]mcc[0-9]{3}[.]3gppnetwork[.]org(:[A-F0-9]{11})?|5G:NSWO)$`
+
 var ausfContext AUSFContext
 
 func Init() {
-	if snRegex, err := regexp.Compile("5G:mnc[0-9]{3}[.]mcc[0-9]{3}[.]3gppnetwork[.]org"); err != nil {
+	if snRegex, err := regexp.Compile(servingNetworkNamePattern); err != nil {
 		logger.ContextLog.Warnf("SN compile error: %+v", err)
 	} else {
 		ausfContext.snRegex = snRegex
@@ -96,14 +97,18 @@ func AddAusfUeContextToPool(ausfUeContext *AusfUeContext) {
 	ausfContext.UePool.Store(ausfUeContext.Supi, ausfUeContext)
 }
 
+func RemoveAusfUeContextFromPool(supi string) {
+	ausfContext.UePool.Delete(supi)
+}
+
 func CheckIfAusfUeContextExists(ref string) bool {
 	_, ok := ausfContext.UePool.Load(ref)
 	return ok
 }
 
 func GetAusfUeContext(ref string) *AusfUeContext {
-	context, _ := ausfContext.UePool.Load(ref)
-	ausfUeContext := context.(*AusfUeContext)
+	value, _ := ausfContext.UePool.Load(ref)
+	ausfUeContext, _ := value.(*AusfUeContext)
 	return ausfUeContext
 }
 
@@ -118,6 +123,29 @@ func AddSuciSupiPairToMap(supiOrSuci string, supi string) {
 	ausfContext.suciSupiMap.Store(supiOrSuci, newPair)
 }
 
+func RemoveSuciSupiPairFromMap(supiOrSuci string) {
+	ausfContext.suciSupiMap.Delete(supiOrSuci)
+}
+
+func ListSuciSupiPairsForSupi(supi string) []string {
+	keys := make([]string, 0)
+	ausfContext.suciSupiMap.Range(func(key, value any) bool {
+		pair, ok := value.(*SuciSupiMap)
+		if !ok || pair == nil || pair.Supi != supi {
+			return true
+		}
+		if supiOrSuci, ok := key.(string); ok {
+			keys = append(keys, supiOrSuci)
+		}
+		return true
+	})
+	return keys
+}
+
+func HasSuciSupiPairForSupi(supi string) bool {
+	return len(ListSuciSupiPairsForSupi(supi)) > 0
+}
+
 func CheckIfSuciSupiPairExists(ref string) bool {
 	_, ok := ausfContext.suciSupiMap.Load(ref)
 	return ok
@@ -125,17 +153,19 @@ func CheckIfSuciSupiPairExists(ref string) bool {
 
 func GetSupiFromSuciSupiMap(ref string) (supi string) {
 	val, _ := ausfContext.suciSupiMap.Load(ref)
-	suciSupiMap := val.(*SuciSupiMap)
-	supi = suciSupiMap.Supi
-	return supi
+	suciSupiMap, ok := val.(*SuciSupiMap)
+	if !ok || suciSupiMap == nil {
+		return ""
+	}
+	return suciSupiMap.Supi
 }
 
 func IsServingNetworkAuthorized(lookup string) bool {
-	if ausfContext.snRegex.MatchString(lookup) {
-		return true
-	} else {
+	// fail closed if the pattern failed to compile in Init
+	if ausfContext.snRegex == nil {
 		return false
 	}
+	return ausfContext.snRegex.MatchString(lookup)
 }
 
 func GetSelf() *AUSFContext {
