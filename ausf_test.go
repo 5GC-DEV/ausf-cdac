@@ -37,7 +37,8 @@ var (
 )
 
 const (
-	testNfDeregistered = "testNfDeregistered"
+	testNfDeregistered = "NF_DEREGISTERED"
+	testNfRegistered   = "NF_REGISTERED"
 	httpProto          = "HTTP/1.0"
 	nfTypeUDM          = "UDM"
 	nfStatusRegistered = "REGISTERED"
@@ -550,7 +551,7 @@ func TestNfSubscriptionStatusNotify(t *testing.T) {
 			nfInstanceID,
 			nfInstanceID,
 			subscriptionID,
-			"testNfRegistered",
+			testNfRegistered,
 			0,
 			0,
 			true,
