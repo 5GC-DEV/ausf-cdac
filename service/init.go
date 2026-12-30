@@ -9,6 +9,7 @@ package service
 
 import (
 	"bufio"
+	stdcontext "context"
 	"fmt"
 	"os"
 	"os/exec"
@@ -309,7 +310,8 @@ func (ausf *AUSF) Exec(c *cli.Command) error {
 	logger.InitLog.Debugln("args:", c.String("cfg"))
 	args := ausf.FilterCli(c)
 	logger.InitLog.Debugln("filter:", args)
-	command := exec.Command("ausf", args...)
+	ctx := stdcontext.Background()
+	command := exec.CommandContext(ctx, "ausf", args...)
 
 	stdout, err := command.StdoutPipe()
 	if err != nil {

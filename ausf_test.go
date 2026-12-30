@@ -36,6 +36,13 @@ var (
 	subscriptionID = "46326-232353-2323"
 )
 
+const (
+	testNfDeregistered = "testNfDeregistered"
+	httpProto          = "HTTP/1.0"
+	nfTypeUDM          = "UDM"
+	nfStatusRegistered = "REGISTERED"
+)
+
 func setupTest() {
 	if err := os.Setenv("POD_IP", "127.0.0.1"); err != nil {
 		fmt.Printf("could not set env POD_IP: %+v", err)
@@ -93,8 +100,8 @@ func TestGetUDMUri(t *testing.T) {
 		},
 		NfInstanceId:  nfInstanceID,
 		Ipv4Addresses: []string{udmUri1},
-		NfType:        "UDM",
-		NfStatus:      "REGISTERED",
+		NfType:        nfTypeUDM,
+		NfStatus:      nfStatusRegistered,
 	}
 	services1 := []models.NfService{
 		{
@@ -133,8 +140,8 @@ func TestGetUDMUri(t *testing.T) {
 		},
 		NfInstanceId:  "9999-4343-43-434-343",
 		Ipv4Addresses: []string{udmUri2},
-		NfType:        "UDM",
-		NfStatus:      "REGISTERED",
+		NfType:        nfTypeUDM,
+		NfStatus:      nfStatusRegistered,
 	}
 	services2 := []models.NfService{
 		{
@@ -227,8 +234,8 @@ func TestCreateSubscriptionSuccess(t *testing.T) {
 			RoutingIndicators: []string{},
 		},
 		NfInstanceId: nfInstanceID,
-		NfType:       "UDM",
-		NfStatus:     "REGISTERED",
+		NfType:       nfTypeUDM,
+		NfStatus:     nfStatusRegistered,
 	}
 	nfInstances := []models.NfProfile{
 		udmProfile,
@@ -243,7 +250,7 @@ func TestCreateSubscriptionSuccess(t *testing.T) {
 	httpResponse := http.Response{
 		Status:     "200 OK",
 		StatusCode: 200,
-		Proto:      "HTTP/1.0",
+		Proto:      httpProto,
 		ProtoMajor: 1,
 		ProtoMinor: 0,
 		Body:       stringReadCloser,
@@ -300,7 +307,7 @@ func TestCreateSubscriptionSuccess(t *testing.T) {
 	}
 	for i := range parameters {
 		t.Run(fmt.Sprintf("CreateSubscription testname %v result %v", parameters[i].testName, parameters[i].result), func(t *testing.T) {
-			_, err := consumer.SendNfDiscoveryToNrf("testNRFUri", "UDM", "AUSF", &param)
+			_, err := consumer.SendNfDiscoveryToNrf("testNRFUri", nfTypeUDM, "AUSF", &param)
 			val, _ := ausfContext.GetSelf().NfStatusSubscriptions.Load(parameters[i].nfInstanceId)
 			assert.Equal(t, val, parameters[i].subscriptionId, "Correct Subscription ID is not stored in the AUSF context.")
 			assert.Equal(t, parameters[i].expectedError, err, "SendNfDiscoveryToNrf is failed.")
@@ -318,8 +325,8 @@ func TestCreateSubscriptionFail(t *testing.T) {
 			RoutingIndicators: []string{},
 		},
 		NfInstanceId: "84343-4343-43-434-343",
-		NfType:       "UDM",
-		NfStatus:     "REGISTERED",
+		NfType:       nfTypeUDM,
+		NfStatus:     nfStatusRegistered,
 	}
 	nfInstances := []models.NfProfile{
 		udmProfile,
@@ -341,7 +348,7 @@ func TestCreateSubscriptionFail(t *testing.T) {
 	httpResponseTemporaryDirect := http.Response{
 		Status:     "307 Temporary Direct",
 		StatusCode: 307,
-		Proto:      "HTTP/1.0",
+		Proto:      httpProto,
 		ProtoMajor: 1,
 		ProtoMinor: 0,
 		Body:       stringReadCloser,
@@ -349,7 +356,7 @@ func TestCreateSubscriptionFail(t *testing.T) {
 	httpResponseSuccess := http.Response{
 		Status:     "200 OK",
 		StatusCode: 200,
-		Proto:      "HTTP/1.0",
+		Proto:      httpProto,
 		ProtoMajor: 1,
 		ProtoMinor: 0,
 		Body:       stringReadCloser,
@@ -444,7 +451,7 @@ func TestCreateSubscriptionFail(t *testing.T) {
 				callCountSendCreateSubscription++
 				return parameters[i].nrfSubscriptionData, parameters[i].subscriptionProblem, parameters[i].subscriptionError
 			}
-			_, err := consumer.SendNfDiscoveryToNrf("testNRFUri", "UDM", "AUSF", &param)
+			_, err := consumer.SendNfDiscoveryToNrf("testNRFUri", nfTypeUDM, "AUSF", &param)
 			val, _ := ausfContext.GetSelf().NfStatusSubscriptions.Load(udmProfile.NfInstanceId)
 			assert.Equal(t, val, parameters[i].expectedSubscriptionId, "Correct Subscription ID is not stored in the AUSF context.")
 			assert.Equal(t, parameters[i].expectedError, err, "SendNfDiscoveryToNrf is failed.")
@@ -480,7 +487,7 @@ func TestNfSubscriptionStatusNotify(t *testing.T) {
 			RoutingIndicators: []string{},
 		},
 		NfInstanceId: nfInstanceID,
-		NfType:       "UDM",
+		NfType:       nfTypeUDM,
 		NfStatus:     "DEREGISTERED",
 	}
 	badRequestProblem := models.ProblemDetails{
@@ -507,7 +514,7 @@ func TestNfSubscriptionStatusNotify(t *testing.T) {
 			nfInstanceID,
 			nfInstanceID,
 			subscriptionID,
-			"testNfDeregistered",
+			testNfDeregistered,
 			1,
 			1,
 			true,
@@ -519,7 +526,7 @@ func TestNfSubscriptionStatusNotify(t *testing.T) {
 			nfInstanceID,
 			"",
 			"",
-			"testNfDeregistered",
+			testNfDeregistered,
 			0,
 			1,
 			true,
@@ -531,7 +538,7 @@ func TestNfSubscriptionStatusNotify(t *testing.T) {
 			nfInstanceID,
 			nfInstanceID,
 			subscriptionID,
-			"testNfDeregistered",
+			testNfDeregistered,
 			1,
 			0,
 			false,
@@ -555,7 +562,7 @@ func TestNfSubscriptionStatusNotify(t *testing.T) {
 			nfInstanceID,
 			nfInstanceID,
 			subscriptionID,
-			"testNfDeregistered",
+			testNfDeregistered,
 			1,
 			1,
 			true,
@@ -567,7 +574,7 @@ func TestNfSubscriptionStatusNotify(t *testing.T) {
 			"",
 			"",
 			subscriptionID,
-			"testNfDeregistered",
+			testNfDeregistered,
 			0,
 			0,
 			true,
