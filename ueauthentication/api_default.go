@@ -25,6 +25,12 @@ import (
 	"github.com/omec-project/ausf/producer"
 )
 
+const (
+	systemFailureTitle    = "System failure"
+	systemFailureCause    = "SYSTEM_FAILURE"
+	malformedRequestTitle = "Malformed request syntax"
+)
+
 // HTTPEapAuthMethod -
 func HTTPEapAuthMethod(ctx *gin.Context) {
 	var eapSessionReq models.EapSession
@@ -32,10 +38,10 @@ func HTTPEapAuthMethod(ctx *gin.Context) {
 	requestBody, err := ctx.GetRawData()
 	if err != nil {
 		problemDetail := models.ProblemDetails{
-			Title:  "System failure",
+			Title:  systemFailureTitle,
 			Status: http.StatusInternalServerError,
 			Detail: err.Error(),
-			Cause:  "SYSTEM_FAILURE",
+			Cause:  systemFailureCause,
 		}
 		logger.Auth5gAkaComfirmLog.Errorf("Get Request Body error: %+v", err)
 		ctx.JSON(http.StatusInternalServerError, problemDetail)
@@ -46,7 +52,7 @@ func HTTPEapAuthMethod(ctx *gin.Context) {
 	if err != nil {
 		problemDetail := "[Request Body] " + err.Error()
 		rsp := models.ProblemDetails{
-			Title:  "Malformed request syntax",
+			Title:  malformedRequestTitle,
 			Status: http.StatusBadRequest,
 			Detail: problemDetail,
 		}
@@ -65,7 +71,7 @@ func HTTPEapAuthMethod(ctx *gin.Context) {
 		logger.Auth5gAkaComfirmLog.Errorln(err)
 		problemDetails := models.ProblemDetails{
 			Status: http.StatusInternalServerError,
-			Cause:  "SYSTEM_FAILURE",
+			Cause:  systemFailureCause,
 			Detail: err.Error(),
 		}
 		ctx.JSON(http.StatusInternalServerError, problemDetails)
@@ -81,10 +87,10 @@ func HTTPUeAuthenticationsAuthCtxID5gAkaConfirmationPut(ctx *gin.Context) {
 	requestBody, err := ctx.GetRawData()
 	if err != nil {
 		problemDetail := models.ProblemDetails{
-			Title:  "System failure",
+			Title:  systemFailureTitle,
 			Status: http.StatusInternalServerError,
 			Detail: err.Error(),
-			Cause:  "SYSTEM_FAILURE",
+			Cause:  systemFailureCause,
 		}
 		logger.Auth5gAkaComfirmLog.Errorf("Get Request Body error: %+v", err)
 		ctx.JSON(http.StatusInternalServerError, problemDetail)
@@ -95,7 +101,7 @@ func HTTPUeAuthenticationsAuthCtxID5gAkaConfirmationPut(ctx *gin.Context) {
 	if err != nil {
 		problemDetail := "[Request Body] " + err.Error()
 		rsp := models.ProblemDetails{
-			Title:  "Malformed request syntax",
+			Title:  malformedRequestTitle,
 			Status: http.StatusBadRequest,
 			Detail: problemDetail,
 		}
@@ -114,7 +120,7 @@ func HTTPUeAuthenticationsAuthCtxID5gAkaConfirmationPut(ctx *gin.Context) {
 		logger.Auth5gAkaComfirmLog.Errorln(err)
 		problemDetails := models.ProblemDetails{
 			Status: http.StatusInternalServerError,
-			Cause:  "SYSTEM_FAILURE",
+			Cause:  systemFailureCause,
 			Detail: err.Error(),
 		}
 		ctx.JSON(http.StatusInternalServerError, problemDetails)
@@ -130,10 +136,10 @@ func HTTPUeAuthenticationsPost(ctx *gin.Context) {
 	requestBody, err := ctx.GetRawData()
 	if err != nil {
 		problemDetail := models.ProblemDetails{
-			Title:  "System failure",
+			Title:  systemFailureTitle,
 			Status: http.StatusInternalServerError,
 			Detail: err.Error(),
-			Cause:  "SYSTEM_FAILURE",
+			Cause:  systemFailureCause,
 		}
 		logger.UeAuthPostLog.Errorf("Get Request Body error: %+v", err)
 		ctx.JSON(http.StatusInternalServerError, problemDetail)
@@ -144,7 +150,7 @@ func HTTPUeAuthenticationsPost(ctx *gin.Context) {
 	if err != nil {
 		problemDetail := "[Request Body] " + err.Error()
 		rsp := models.ProblemDetails{
-			Title:  "Malformed request syntax",
+			Title:  malformedRequestTitle,
 			Status: http.StatusBadRequest,
 			Detail: problemDetail,
 		}
@@ -165,7 +171,7 @@ func HTTPUeAuthenticationsPost(ctx *gin.Context) {
 		logger.UeAuthPostLog.Errorln(err)
 		problemDetails := models.ProblemDetails{
 			Status: http.StatusInternalServerError,
-			Cause:  "SYSTEM_FAILURE",
+			Cause:  systemFailureCause,
 			Detail: err.Error(),
 		}
 		ctx.JSON(http.StatusInternalServerError, problemDetails)

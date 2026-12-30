@@ -33,6 +33,7 @@ const (
 	SERVING_NETWORK_NOT_AUTHORIZED_ERROR = "SERVING_NETWORK_NOT_AUTHORIZED"
 	AV_GENERATION_PROBLEM_ERROR          = "AV_GENERATION_PROBLEM"
 	AUTHENTICATION_REJECTED              = "AUTHENTICATION_REJECTED"
+	unspecifiedCause                     = "UNSPECIFIED"
 )
 
 // Generates a random int between 0 and 255
@@ -60,7 +61,7 @@ func HandleEapAuthComfirmRequest(request *httpwrapper.Request) *httpwrapper.Resp
 	}
 	problemDetails = &models.ProblemDetails{
 		Status: http.StatusForbidden,
-		Cause:  "UNSPECIFIED",
+		Cause:  unspecifiedCause,
 	}
 	return httpwrapper.NewResponse(http.StatusForbidden, nil, problemDetails)
 }
@@ -78,7 +79,7 @@ func HandleAuth5gAkaComfirmRequest(request *httpwrapper.Request) *httpwrapper.Re
 	}
 	problemDetails = &models.ProblemDetails{
 		Status: http.StatusForbidden,
-		Cause:  "UNSPECIFIED",
+		Cause:  unspecifiedCause,
 	}
 	return httpwrapper.NewResponse(http.StatusForbidden, nil, problemDetails)
 }
@@ -100,7 +101,7 @@ func HandleUeAuthPostRequest(request *httpwrapper.Request) *httpwrapper.Response
 	}
 	problemDetails = &models.ProblemDetails{
 		Status: http.StatusForbidden,
-		Cause:  "UNSPECIFIED",
+		Cause:  unspecifiedCause,
 	}
 	stats.IncrementUeAuthStats(ausf_context.GetSelf().NfId, updateAuthenticationInfo.ServingNetworkName, "", problemDetails.Cause)
 	return httpwrapper.NewResponse(http.StatusForbidden, nil, problemDetails)
